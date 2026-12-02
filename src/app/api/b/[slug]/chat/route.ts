@@ -1,5 +1,30 @@
-import { answer, forCustomer } from "@/lib/answer";
+import { connection } from "next/server";
+import { answer, forCustomer, type ShownMessage } from "@/lib/answer";
 import { businessBySlug } from "@/lib/db";
+import { transcript } from "@/lib/owner";
+
+/** A returning website visitor's own conversation (the id is only known to their browser). */
+export async function GET(req: Request, ctx: RouteContext<"/api/b/[slug]/chat">) {
+  await connection();
+  const { slug } = await ctx.params;
+  const b = await businessBySlug(slug);
+  const id = new URL(req.url).searchParams.get("conversationId") ?? "";
+  if (!b || !/^[0-9a-f-]{36}$/.test(id)) return Response.json({ error: "Not found" }, { status: 404 });
+  const rows = await transcript(b.id, id);
+  const messages: ShownMessage[] = rows.map((r) => {
+    const a = (r.answer ?? {}) as { segments?: ShownMessage["segments"]; sources?: ShownMessage["sources"] };
+    return forCustomer({
+      id: r.id,
+      role: r.role as ShownMessage["role"],
+      text: r.text,
+      status: (r.status ?? undefined) as ShownMessage["status"],
+      segments: a.segments,
+      sources: a.sources,
+      createdAt: r.created_at.toISOString(),
+    });
+  });
+  return Response.json({ messages });
+}
 
 export const maxDuration = 60;
 

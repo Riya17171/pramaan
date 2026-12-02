@@ -13,12 +13,16 @@ type Props = {
   compact?: boolean;
   /** called after each reply (the dashboard refreshes its inbox and stats) */
   onReply?: () => void;
+  /** shows a close button (the website widget) */
+  onClose?: () => void;
+  /** remember the conversation in this browser under this key, and restore it on return */
+  persistKey?: string;
 };
 
 type Msg = ShownMessage & { local?: boolean };
 type Usage = NonNullable<ShownMessage["usage"]>;
 
-export function Chat({ slug, name, mode, suggestions, compact, onReply }: Props) {
+export function Chat({ slug, name, mode, suggestions, compact, onReply, onClose, persistKey }: Props) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [conversationId, setConversationId] = useState<string>();
   const [draft, setDraft] = useState("");
@@ -31,6 +35,24 @@ export function Chat({ slug, name, mode, suggestions, compact, onReply }: Props)
   useEffect(() => {
     scroll.current?.scrollTo({ top: scroll.current.scrollHeight });
   }, [messages, pending]);
+
+  // a returning visitor sees their earlier conversation (storage can be blocked: then they just start fresh)
+  useEffect(() => {
+    if (!persistKey) return;
+    let id: string | null = null;
+    try {
+      id = localStorage.getItem(persistKey);
+    } catch {}
+    if (!id) return;
+    fetch(`/api/b/${slug}/chat?conversationId=${encodeURIComponent(id)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data?.messages?.length) return;
+        setConversationId(id!);
+        setMessages(data.messages);
+      })
+      .catch(() => {});
+  }, [persistKey, slug]);
 
   async function ask(question: string) {
     question = question.trim();
@@ -48,6 +70,11 @@ export function Chat({ slug, name, mode, suggestions, compact, onReply }: Props)
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Something went wrong.");
       setConversationId(data.conversationId);
+      if (persistKey) {
+        try {
+          localStorage.setItem(persistKey, data.conversationId);
+        } catch {}
+      }
       setMessages((m) => [...m, data.message]);
       onReply?.();
     } catch (e) {
@@ -78,6 +105,13 @@ export function Chat({ slug, name, mode, suggestions, compact, onReply }: Props)
               <Check size={13} /> Answers only from {name}&apos;s official documents
             </div>
           </div>
+          {onClose && (
+            <button className="chat__close" onClick={onClose} aria-label="Close chat">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          )}
         </header>
       )}
 
@@ -195,7 +229,7 @@ export function BotMessage({ m, owner, onProof }: { m: Msg; owner: boolean; onPr
       <div className="msg__text">
         {(m.segments ?? [{ text: m.text, cites: [] }]).map((seg, i) => (
           <span key={i}>
-            {seg.text}
+            <Rich text={seg.text} />
             {seg.cites.map((n) => (
               <button key={n} className="cite" onClick={() => byN.get(n) && onProof(byN.get(n)!)} aria-label={`Show source ${n}`}>
                 {n}
@@ -225,6 +259,16 @@ export function BotMessage({ m, owner, onProof }: { m: Msg; owner: boolean; onPr
       )}
       {owner && m.usage && <UsageLine u={m.usage} />}
     </div>
+  );
+}
+
+/** Light formatting models use in chat: **bold** and "- " list lines. Everything else stays plain text. */
+function Rich({ text }: { text: string }) {
+  const lines = text.replace(/^(\s*)[-*]\s+/gm, "$1• ").split(/(\*\*[^*\n]+\*\*)/g);
+  return (
+    <>
+      {lines.map((part, i) => (part.startsWith("**") && part.endsWith("**") && part.length > 4 ? <strong key={i}>{part.slice(2, -2)}</strong> : part))}
+    </>
   );
 }
 

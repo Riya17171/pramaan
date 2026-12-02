@@ -7,12 +7,14 @@ import { ConversationsPanel } from "./ConversationsPanel";
 import { InboxPanel } from "./InboxPanel";
 import { KnowledgePanel } from "./KnowledgePanel";
 import { OverviewPanel } from "./OverviewPanel";
+import { WebsitePanel } from "./WebsitePanel";
 
 const TABS = [
   { id: "overview", label: "Overview" },
   { id: "inbox", label: "Unanswered" },
   { id: "conversations", label: "Conversations" },
   { id: "knowledge", label: "Knowledge" },
+  { id: "website", label: "Website" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -89,6 +91,7 @@ export function Dashboard({ slug, name, suggestions }: { slug: string; name: str
         {tab === "inbox" && <InboxPanel slug={slug} version={version} onChange={bump} />}
         {tab === "conversations" && <ConversationsPanel slug={slug} name={name} version={version} />}
         {tab === "knowledge" && <KnowledgePanel slug={slug} version={version} />}
+        {tab === "website" && <WebsitePanel slug={slug} />}
       </main>
 
       <section className="dash__test">

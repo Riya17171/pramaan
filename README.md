@@ -31,7 +31,7 @@ npx tsx --test src/lib/*.test.ts      # proof-check tests
 1. ✅ Core: upload, cited answers, proof check, "I don't know"
    - Runs free on a local model (Ollama, `qwen3:14b`) with a second-pass support check, or on Claude with `ANTHROPIC_API_KEY`
 2. ✅ Owner dashboard: unanswered inbox (answer once → it becomes a citable "Team answers" passage), conversations, 7-day stats
-3. Website chat bubble (one script tag)
+3. ✅ Website widget: one script tag (`public/widget.js`), iframe chat that remembers returning visitors, sample client site at `/sample`
 4. WhatsApp Business
 5. Evaluation: 100 real questions, measured accuracy and zero made-up answers
 
