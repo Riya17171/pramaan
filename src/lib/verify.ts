@@ -52,8 +52,7 @@ export type Verdict =
   | { status: "smalltalk"; segments: Segment[]; sources: [] }
   | { status: "unanswered" | "blocked"; reason: string; draft: string; segments: []; sources: [] };
 
-export const NOT_FOUND = "[[NOT_FOUND]]";
-export const SMALLTALK = "[[SMALLTALK]]";
+import { NOT_FOUND, SMALLTALK } from "./providers/types";
 
 const squash = (s: string) => s.replace(/\s+/g, "");
 
@@ -95,6 +94,10 @@ export function verify(blocks: ReplyBlock[], sent: SentSource[], question: strin
       return { status: "blocked", reason: "A reply marked as small talk contained facts without a source.", draft: reply, segments: [], sources: [] };
     }
     return { status: "smalltalk", segments: [{ text: reply, cites: [] }], sources: [] };
+  }
+
+  if (!texts.some((b) => b.citations?.length)) {
+    return { status: "unanswered", reason: "The reply had no source behind it.", draft: full, segments: [], sources: [] };
   }
 
   // --- citations: must point at what we sent, quoting it exactly ---

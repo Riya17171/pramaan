@@ -226,9 +226,12 @@ function BotMessage({ m, owner, onProof }: { m: Msg; owner: boolean; onProof: (s
 }
 
 function UsageLine({ u }: { u: Usage }) {
+  const secs = (u.ms / 1000).toFixed(1);
   return (
     <div className="usage">
-      {u.input.toLocaleString()} in · {u.output.toLocaleString()} out · {u.cacheRead.toLocaleString()} from cache
+      {u.provider === "local"
+        ? `${u.model} on this computer · ${secs} s · ₹0`
+        : `${u.model} · ${secs} s · ${u.input.toLocaleString()} in · ${u.output.toLocaleString()} out · ${u.cacheRead.toLocaleString()} from cache`}
     </div>
   );
 }
