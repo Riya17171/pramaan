@@ -55,3 +55,9 @@ create table if not exists messages (
   created_at      timestamptz not null default now()
 );
 create index if not exists messages_conversation on messages(conversation_id, created_at);
+
+-- Phase 2: the owner's inbox. An assistant message that was withheld stays open until the owner answers or dismisses it.
+alter table messages add column if not exists resolution text;          -- answered | dismissed
+alter table messages add column if not exists resolved_at timestamptz;
+alter table messages add column if not exists answer_section uuid references sections(id) on delete set null;
+create index if not exists messages_open on messages(status) where resolution is null;

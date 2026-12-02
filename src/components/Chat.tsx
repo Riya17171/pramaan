@@ -11,12 +11,14 @@ type Props = {
   mode: "customer" | "owner";
   suggestions: string[];
   compact?: boolean;
+  /** called after each reply (the dashboard refreshes its inbox and stats) */
+  onReply?: () => void;
 };
 
 type Msg = ShownMessage & { local?: boolean };
 type Usage = NonNullable<ShownMessage["usage"]>;
 
-export function Chat({ slug, name, mode, suggestions, compact }: Props) {
+export function Chat({ slug, name, mode, suggestions, compact, onReply }: Props) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [conversationId, setConversationId] = useState<string>();
   const [draft, setDraft] = useState("");
@@ -47,6 +49,7 @@ export function Chat({ slug, name, mode, suggestions, compact }: Props) {
       if (!res.ok) throw new Error(data.error ?? "Something went wrong.");
       setConversationId(data.conversationId);
       setMessages((m) => [...m, data.message]);
+      onReply?.();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
@@ -156,7 +159,7 @@ export function Chat({ slug, name, mode, suggestions, compact }: Props) {
   );
 }
 
-function BotMessage({ m, owner, onProof }: { m: Msg; owner: boolean; onProof: (s: ShownSource) => void }) {
+export function BotMessage({ m, owner, onProof }: { m: Msg; owner: boolean; onProof: (s: ShownSource) => void }) {
   const held = m.status === "unanswered" || m.status === "blocked" || m.status === "error";
   const sources = m.sources ?? [];
 
@@ -236,7 +239,7 @@ function UsageLine({ u }: { u: Usage }) {
   );
 }
 
-function ProofSheet({ source, name, onClose }: { source: ShownSource; name: string; onClose: () => void }) {
+export function ProofSheet({ source, name, onClose }: { source: ShownSource; name: string; onClose: () => void }) {
   const cited = new Set(source.highlight.flatMap(([a, z]) => Array.from({ length: z - a }, (_, i) => a + i)));
   const first = useRef<HTMLParagraphElement>(null);
 
