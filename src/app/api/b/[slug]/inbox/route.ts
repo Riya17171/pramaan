@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { businessBySlug } from "@/lib/db";
 import { answerFromInbox, dismissFromInbox, inbox } from "@/lib/owner";
+import { notifyWhatsappCustomers } from "@/lib/whatsapp";
 
 export async function GET(_req: Request, ctx: RouteContext<"/api/b/[slug]/inbox">) {
   await connection();
@@ -29,7 +30,9 @@ export async function POST(req: Request, ctx: RouteContext<"/api/b/[slug]/inbox"
     if (!answer) return Response.json({ error: "Write the answer first." }, { status: 400 });
     if (answer.length > 4000) return Response.json({ error: "Please keep the answer under 4000 characters." }, { status: 400 });
     const sectionId = await answerFromInbox(b.id, ids, question || "Question", answer);
-    return Response.json({ ok: true, sectionId });
+    // customers who asked on WhatsApp get the answer there too (within WhatsApp's 24-hour window)
+    const whatsapp = await notifyWhatsappCustomers(b, ids, question, answer).catch(() => ({ sent: 0, tooLate: 0 }));
+    return Response.json({ ok: true, sectionId, whatsapp });
   }
   return Response.json({ error: "Unknown action." }, { status: 400 });
 }

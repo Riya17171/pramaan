@@ -8,6 +8,7 @@ import { InboxPanel } from "./InboxPanel";
 import { KnowledgePanel } from "./KnowledgePanel";
 import { OverviewPanel } from "./OverviewPanel";
 import { WebsitePanel } from "./WebsitePanel";
+import { WhatsAppPanel } from "./WhatsAppPanel";
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -15,6 +16,7 @@ const TABS = [
   { id: "conversations", label: "Conversations" },
   { id: "knowledge", label: "Knowledge" },
   { id: "website", label: "Website" },
+  { id: "whatsapp", label: "WhatsApp" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -64,9 +66,6 @@ export function Dashboard({ slug, name, suggestions }: { slug: string; name: str
               {t.id === "inbox" && open ? <em className="count">{open}</em> : null}
             </button>
           ))}
-          <span>
-            WhatsApp <em className="soon">soon</em>
-          </span>
         </nav>
         <div style={{ marginTop: "auto", fontSize: 12.5, color: "var(--muted)" }}>
           Customer link:
@@ -92,6 +91,7 @@ export function Dashboard({ slug, name, suggestions }: { slug: string; name: str
         {tab === "conversations" && <ConversationsPanel slug={slug} name={name} version={version} />}
         {tab === "knowledge" && <KnowledgePanel slug={slug} version={version} />}
         {tab === "website" && <WebsitePanel slug={slug} />}
+        {tab === "whatsapp" && <WhatsAppPanel slug={slug} name={name} onChange={bump} />}
       </main>
 
       <section className="dash__test">

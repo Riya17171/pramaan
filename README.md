@@ -32,7 +32,7 @@ npx tsx --test src/lib/*.test.ts      # proof-check tests
    - Runs free on a local model (Ollama, `qwen3:14b`) with a second-pass support check, or on Claude with `ANTHROPIC_API_KEY`
 2. ✅ Owner dashboard: unanswered inbox (answer once → it becomes a citable "Team answers" passage), conversations, 7-day stats
 3. ✅ Website widget: one script tag (`public/widget.js`), iframe chat that remembers returning visitors, sample client site at `/sample`
-4. WhatsApp Business
+4. ✅ WhatsApp: signed webhook (`/api/whatsapp/webhook`), duplicate-safe, replies with sources + a public `/proof/<id>` page, inbox answers reach WhatsApp customers (24 h window), dashboard simulator
 5. Evaluation: 100 real questions, measured accuracy and zero made-up answers
 
 The demo institute and its documents are fictional.

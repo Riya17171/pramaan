@@ -61,3 +61,13 @@ alter table messages add column if not exists resolution text;          -- answe
 alter table messages add column if not exists resolved_at timestamptz;
 alter table messages add column if not exists answer_section uuid references sections(id) on delete set null;
 create index if not exists messages_open on messages(status) where resolution is null;
+
+-- Phase 4: WhatsApp. A business is linked by the phone number ID Meta gives it.
+alter table businesses add column if not exists whatsapp_phone_id text unique;
+alter table conversations add column if not exists customer_name text not null default '';
+-- every incoming WhatsApp message id we have handled: Meta re-sends until it gets a 200, so never answer twice
+create table if not exists wa_inbound (
+  wamid       text primary key,
+  business_id uuid references businesses(id) on delete cascade,
+  received_at timestamptz not null default now()
+);
