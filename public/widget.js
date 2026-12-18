@@ -65,8 +65,10 @@
     btn.setAttribute("aria-expanded", "true");
     btn.setAttribute("aria-label", "Close chat");
     btn.innerHTML = ICON_CLOSE();
-    try { sessionStorage.setItem("pramaan-seen", "1"); } catch (e) {}
-    setTimeout(function () { frame && frame.contentWindow && frame.contentWindow.postMessage({ type: "pramaan:focus" }, origin); }, 250);
+    try { sessionStorage.setItem("pramaan-seen", "1"); } catch { /* storage blocked: the nudge may repeat, nothing else */ }
+    setTimeout(function () {
+      if (frame && frame.contentWindow) frame.contentWindow.postMessage({ type: "pramaan:focus" }, origin);
+    }, 250);
   }
   function close() {
     isOpen = false;
@@ -77,7 +79,10 @@
     btn.focus();
   }
 
-  btn.addEventListener("click", function () { isOpen ? close() : open(); });
+  btn.addEventListener("click", function () {
+    if (isOpen) close();
+    else open();
+  });
   teaser.addEventListener("click", open);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && isOpen) close(); });
   window.addEventListener("message", function (e) {
@@ -87,7 +92,7 @@
 
   // a gentle nudge once per visit
   var seen = false;
-  try { seen = sessionStorage.getItem("pramaan-seen") === "1"; } catch (e) {}
+  try { seen = sessionStorage.getItem("pramaan-seen") === "1"; } catch { /* storage blocked */ }
   if (!seen) setTimeout(function () { if (!isOpen) teaser.classList.add("show"); }, 4000);
 
   (document.body || document.documentElement).appendChild(host);

@@ -1,12 +1,16 @@
 {
   "name": "pramaan",
   "version": "0.1.0",
+  "description": "An AI assistant that answers customer questions only from a business's own documents, shows the exact line each answer came from, and refuses to guess.",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "tsx --test src/lib/*.test.ts src/lib/providers/*.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
